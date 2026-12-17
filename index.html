@@ -516,8 +516,12 @@ respond = function(message) {
   return basicReply;
 };
 let jarvisFavouriteColour =
-  localStorage.getItem("jarvisFavouriteColour") || ""; 
+  localStorage.getItem("jarvisFavouriteColour") || "blue";
 
+localStorage.setItem(
+  "jarvisFavouriteColour",
+  jarvisFavouriteColour
+);
 const previousJarvisRespond = respond;
 
 respond = function(message) {
