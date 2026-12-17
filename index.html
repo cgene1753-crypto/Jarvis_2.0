@@ -246,12 +246,30 @@ button:active {
   border-color:#65ff9c;
   box-shadow:0 0 35px #65ff9c, inset 0 0 35px #087b42;
 }
+@keyframes energyPulse {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.12);
+    filter: brightness(1.8);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
 
+.core.speaking {
+  animation: energyPulse 1s ease-in-out infinite;
+}
 .core.listening span { color:#ff4655; }
 .core.thinking span { color:#ffdc35; }
 .core.speaking span { color:#bd91ff; }
 .core.ready span { color:#65ff9c; }
   .status-light {
+    
   display:inline-block;
   width:10px;
   height:10px;
