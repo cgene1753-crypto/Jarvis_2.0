@@ -515,7 +515,43 @@ respond = function(message) {
 
   return basicReply;
 };
- 
+ let jarvisFavouriteColour = "";
+
+const previousJarvisRespond = respond;
+
+respond = function(message) {
+  const text = message.toLowerCase();
+
+  if (
+    text.includes("remember") &&
+    /(favou?rite)\s+colou?r/.test(text)
+  ) {
+    const match = message.match(
+      /favou?rite\s+colou?r\s+is\s+(.+)/i
+    );
+
+    if (match) {
+      jarvisFavouriteColour =
+        match[1].replace(/[.!?]+$/, "").trim();
+
+      return "Understood. I'll remember that your favourite colour is " +
+        jarvisFavouriteColour + " during this session.";
+    }
+  }
+
+  if (
+    /(what|which|tell me).*(favou?rite)\s+colou?r/.test(text)
+  ) {
+    if (jarvisFavouriteColour) {
+      return "Your favourite colour is " +
+        jarvisFavouriteColour + ".";
+    }
+
+    return "You haven't told me your favourite colour yet.";
+  }
+
+  return previousJarvisRespond(message);
+};
 </script>
 
 </body>
