@@ -560,6 +560,56 @@ localStorage.setItem(
 
   return previousJarvisRespond(message);
 };
+  // JARVIS 2.0 GENERAL MEMORY
+
+let jarvisFacts = JSON.parse(
+  localStorage.getItem("jarvisFacts") || "[]"
+);
+
+const oldMemoryRespond = respond;
+
+respond = function(message) {
+  const text = message.trim();
+
+  // Save a new fact
+  if (/^remember that /i.test(text)) {
+    const fact = text.replace(/^remember that /i, "")
+      .replace(/[.!?]+$/, "").trim();
+
+    if (fact) {
+      jarvisFacts.push(fact);
+
+      localStorage.setItem(
+        "jarvisFacts",
+        JSON.stringify(jarvisFacts)
+      );
+
+      return "Memory saved. I will remember that " +
+        fact + ".";
+    }
+  }
+
+  // Recall a fact
+  if (/what did i tell you about/i.test(text)) {
+    const topic = text
+      .replace(/what did i tell you about/i, "")
+      .replace(/[?!.]/g, "")
+      .trim()
+      .toLowerCase();
+
+    const found = jarvisFacts.filter(f =>
+      f.toLowerCase().includes(topic)
+    );
+
+    if (found.length) {
+      return "You told me: " + found.join(". ");
+    }
+
+    return "I don't have a saved memory about " + topic + ".";
+  }
+
+  return oldMemoryRespond(message);
+};
 </script>
 
 </body>
