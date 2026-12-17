@@ -368,6 +368,21 @@ let recognition = null;
 
 function status(text) {
   $("statusText").textContent = text;
+
+  const core = document.querySelector(".core");
+  core.classList.remove("listening", "thinking", "speaking", "ready");
+
+  const current = text.toLowerCase();
+
+  if (current.includes("listening")) {
+    core.classList.add("listening");
+  } else if (current.includes("thinking")) {
+    core.classList.add("thinking");
+  } else if (current.includes("speaking")) {
+    core.classList.add("speaking");
+  } else {
+    core.classList.add("ready");
+  }
 }
 
 function addMessage(text, type) {
