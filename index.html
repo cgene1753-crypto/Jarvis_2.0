@@ -225,24 +225,32 @@ button:active {
 }
   /* JARVIS ACTIVITY EFFECTS */
 
+/* JARVIS FOUR-COLOR SYSTEM */
+
 .core.listening {
-  box-shadow:0 0 35px #00aaff, inset 0 0 35px #0088ff;
-  animation:jarvisPulse 0.7s infinite;
+  border-color:#ff4655;
+  box-shadow:0 0 35px #ff4655, inset 0 0 35px #a81825;
 }
 
 .core.thinking {
-  box-shadow:0 0 45px #a855ff, inset 0 0 35px #713cff;
-  animation:jarvisPulse 0.45s infinite;
+  border-color:#ffdc35;
+  box-shadow:0 0 35px #ffdc35, inset 0 0 35px #a87900;
 }
 
 .core.speaking {
-  box-shadow:0 0 55px #00ffff, inset 0 0 45px #008cff;
-  animation:jarvisPulse 0.8s infinite;
+  border-color:#bd91ff;
+  box-shadow:0 0 35px #bd91ff, inset 0 0 35px #713cff;
 }
 
 .core.ready {
-  animation:jarvisPulse 3s infinite;
+  border-color:#65ff9c;
+  box-shadow:0 0 35px #65ff9c, inset 0 0 35px #087b42;
 }
+
+.core.listening span { color:#ff4655; }
+.core.thinking span { color:#ffdc35; }
+.core.speaking span { color:#bd91ff; }
+.core.ready span { color:#65ff9c; }
   .status-light {
   display:inline-block;
   width:10px;
