@@ -223,6 +223,26 @@ button:active {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(1.5); }
 }
+  /* JARVIS ACTIVITY EFFECTS */
+
+.core.listening {
+  box-shadow:0 0 35px #00aaff, inset 0 0 35px #0088ff;
+  animation:jarvisPulse 0.7s infinite;
+}
+
+.core.thinking {
+  box-shadow:0 0 45px #a855ff, inset 0 0 35px #713cff;
+  animation:jarvisPulse 0.45s infinite;
+}
+
+.core.speaking {
+  box-shadow:0 0 55px #00ffff, inset 0 0 45px #008cff;
+  animation:jarvisPulse 0.8s infinite;
+}
+
+.core.ready {
+  animation:jarvisPulse 3s infinite;
+}
   .status-light {
   display:inline-block;
   width:10px;
