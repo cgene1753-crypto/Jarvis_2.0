@@ -263,6 +263,9 @@ button:active {
 
 .core.speaking {
   animation: energyPulse 1s ease-in-out infinite;
+  will-change: transform, filter;
+  position: relative;
+  z-index: 5;
 }
 .core.listening span { color:#ff4655; }
 .core.thinking span { color:#ffdc35; }
