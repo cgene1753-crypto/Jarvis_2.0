@@ -610,6 +610,40 @@ respond = function(message) {
 
   return oldMemoryRespond(message);
 };
+  // JARVIS PERSONAL AWARENESS
+
+const previousAwarenessRespond = respond;
+
+respond = function(message) {
+  const text = message.toLowerCase();
+
+  if (
+    text.includes("what do you know about me") ||
+    text.includes("what have i told you")
+  ) {
+    let facts = [...jarvisFacts];
+
+    if (jarvisFavouriteColour) {
+      facts.push("Your favourite colour is " +
+        jarvisFavouriteColour);
+    }
+
+    if (typeof jarvisMemory !== "undefined" &&
+        jarvisMemory.userName) {
+      facts.push("Your name is " +
+        jarvisMemory.userName);
+    }
+
+    if (facts.length) {
+      return "Here is what I remember about you: " +
+        facts.join(". ") + ".";
+    }
+
+    return "I am still learning about you.";
+  }
+
+  return previousAwarenessRespond(message);
+};
 </script>
 
 </body>
