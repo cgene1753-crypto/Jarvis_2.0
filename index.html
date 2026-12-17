@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06111f">
+<title>JARVIS 2.0</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:#050b16;
+  color:#dffaff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+header {
+  text-align:center;
+  padding:22px 10px;
+  border-bottom:1px solid #17465e;
+}
+
+header h1 {
+  color:#54dcff;
+  letter-spacing:7px;
+  margin:5px;
+  font-size:30px;
+}
+
+#status {
+  color:#65ffb5;
+  font-size:13px;
+}
+
+main {
+  max-width:750px;
+  margin:auto;
+  padding:15px;
+}
+
+.core {
+  width:175px;
+  height:175px;
+  border:3px solid #54dcff;
+  border-radius:50%;
+  margin:20px auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 25px #168bd0,
+             inset 0 0 25px #168bd0;
+  animation:pulse 3s infinite;
+}
+
+.core span {
+  font-size:48px;
+  color:#54dcff;
+}
+
+@keyframes pulse {
+  50% { box-shadow:0 0 45px #168bd0,
+  inset 0 0 40px #168bd0; }
+}
+
+.info {
+  text-align:center;
+  color:#54dcff;
+  margin:12px;
+}
+
+#chat {
+  height:300px;
+  overflow-y:auto;
+  border:1px solid #17465e;
+  background:#091522;
+  border-radius:12px;
+  padding:12px;
+}
+
+.msg {
+  padding:11px;
+  margin:9px 0;
+  border-radius:9px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.jarvis {
+  background:#102b3d;
+  border-left:3px solid #54dcff;
+}
+
+.user {
+  background:#17362f;
+  border-left:3px solid #65ffb5;
+}
+
+.controls {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+textarea {
+  flex:1;
+  min-width:0;
+  background:#0c1b2a;
+  border:1px solid #54dcff;
+  color:white;
+  padding:13px;
+  border-radius:9px;
+  resize:vertical;
+  font-size:16px;
+}
+
+button {
+  background:#087cae;
+  color:white;
+  border:0;
+  padding:12px;
+  border-radius:8px;
+  font-size:14px;
+  cursor:pointer;
+}
+
+button:active {
+  background:#54dcff;
+  color:#06111f;
+}
+
+.buttons {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  margin-top:12px;
+}
+
+.buttons button {
+  min-height:45px;
+}
+
+footer {
+  text-align:center;
+  color:#608b9d;
+  padding:20px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>JARVIS 2.0</h1>
+  <div id="status">● SYSTEM READY</div>
+</header>
+
+<main>
+
+  <div class="core">
+    <span>J</span>
+  </div>
+
+  <div class="info">
+    PERSONAL AI ASSISTANT
+    <p id="mood">Mood: Curious</p>
+  </div>
+
+  <div id="chat">
+    <div class="msg jarvis">
+      JARVIS: Hello. My systems are online.
+      How can I help you?
+    </div>
+  </div>
+
+  <div class="controls">
+    <textarea id="message"
+      rows="2"
+      placeholder="Talk to JARVIS..."></textarea>
+    <button id="send">SEND</button>
+  </div>
+
+  <div class="buttons">
+    <button id="listen">🎤 SPEAK</button>
+    <button id="read">🔊 REPEAT</button>
+    <button id="stop">⏹ STOP VOICE</button>
+    <button id="test">TEST VOICE</button>
+    <button id="clear">CLEAR CHAT</button>
+    <button id="mute">VOICE: ON</button>
+  </div>
+
+</main>
+
+<footer>
+  JARVIS 2.0 | PERSONAL ASSISTANT
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let lastReply = "Hello. My systems are online.";
+let voiceEnabled = true;
+let recognition = null;
+
+function status(text) {
+  $("status").textContent = "● " + text;
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent =
+    (type === "user" ? "YOU: " : "JARVIS: ") + text;
+
+  $("chat").appendChild(div);
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+function speak(text) {
+  if (!voiceEnabled) return;
+
+  if (!("speechSynthesis" in window)) {
+    status("VOICE NOT SUPPORTED");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 0.95;
+  speech.pitch = 1.0;
+
+  speech.onstart = () => status("SPEAKING");
+  speech.onend = () => status("SYSTEM READY");
+  speech.onerror = () => status("VOICE ERROR");
+
+  window.speechSynthesis.speak(speech);
+}
+
+function respond(message) {
+  const text = message.toLowerCase();
+  let reply = "";
+  let mood = "Curious";
+
+  if (text.includes("hello") || text.includes("hi")) {
+    reply = "Hello. It is good to hear from you. What can I do for you?";
+    mood = "Happy";
+  }
+
+  else if (text.includes("your name")) {
+    reply = "I am JARVIS 2.0, your personal AI assistant.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("how are you")) {
+    reply = "All systems are functioning normally. I am ready to assist.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("time")) {
+    reply = "The current time is " +
+      new Date().toLocaleTimeString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("date")) {
+    reply = "Today is " +
+      new Date().toLocaleDateString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("thank")) {
+    reply = "You are welcome. Always ready to help.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("who created you")) {
+    reply = "I am your custom JARVIS 2.0 project.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("help")) {
+    reply = "I can greet you, tell you the date and time, and demonstrate my voice system. My advanced AI brain is the next development stage.";
+    mood = "Helpful";
+  }
+
+  else {
+    reply = "I have received your message. My advanced AI brain is not connected yet. That is one of our next development tasks.";
+    mood = "Curious";
+  }
+
+  $("mood").textContent = "Mood: " + mood;
+
+  return reply;
+}
+
+function sendMessage() {
+  const message = $("message").value.trim();
+
+  if (!message) return;
+
+  addMessage(message, "user");
+  $("message").value = "";
+
+  status("THINKING");
+
+  const reply = respond(message);
+
+  lastReply = reply;
+
+  addMessage(reply, "jarvis");
+  status("SYSTEM READY");
+
+  speak(reply);
+}
+
+$("send").addEventListener("click", sendMessage);
+
+$("message").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+$("read").addEventListener("click", () => {
+  speak(lastReply);
+});
+
+$("test").addEventListener("click", () => {
+  speak("JARVIS voice system test. Audio output is ready.");
+});
+
+$("stop").addEventListener("click", () => {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  status("VOICE STOPPED");
+});
+
+$("mute").addEventListener("click", () => {
+  voiceEnabled = !voiceEnabled;
+
+  $("mute").textContent =
+    voiceEnabled ? "VOICE: ON" : "VOICE: OFF";
+
+  if (!voiceEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+});
+
+$("clear").addEventListener("click", () => {
+  $("chat").innerHTML = "";
+  lastReply = "Systems online. How can I help?";
+  addMessage(lastReply, "jarvis");
+  status("SYSTEM READY");
+});
+
+$("listen").addEventListener("click", () => {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    status("SPEECH RECOGNITION UNAVAILABLE");
+    addMessage(
+      "Your browser does not support speech recognition. Try a supported browser.",
+      "jarvis"
+    );
+    return;
+  }
+
+  if (recognition) {
+    recognition.abort();
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => status("LISTENING");
+
+  recognition.onresult = event => {
+    $("message").value =
+      event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    status("MICROPHONE ERROR");
+  };
+
+  recognition.onend = () => {
+    if ($("status").textContent.includes("LISTENING")) {
+      status("SYSTEM READY");
+    }
+  };
+
+  recognition.start();
+});
+
+status("SYSTEM READY");
+</script>
+
+</body>
+</html>
