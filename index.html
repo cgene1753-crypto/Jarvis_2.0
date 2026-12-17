@@ -515,7 +515,8 @@ respond = function(message) {
 
   return basicReply;
 };
- let jarvisFavouriteColour = "";
+let jarvisFavouriteColour =
+  localStorage.getItem("jarvisFavouriteColour") || ""; 
 
 const previousJarvisRespond = respond;
 
@@ -533,7 +534,10 @@ respond = function(message) {
     if (match) {
       jarvisFavouriteColour =
         match[1].replace(/[.!?]+$/, "").trim();
-
+localStorage.setItem(
+  "jarvisFavouriteColour",
+  jarvisFavouriteColour
+);
       return "Understood. I'll remember that your favourite colour is " +
         jarvisFavouriteColour + " during this session.";
     }
