@@ -199,6 +199,115 @@ footer {
   JARVIS 2.0 | PERSONAL ASSISTANT
 </footer>
 
+// JARVIS 2.0 CONVERSATION UPGRADE
+
+let jarvisMemory = {
+  userName: "",
+  lastTopic: "",
+  messageCount: 0
+};
+
+function advancedRespond(message) {
+  const text = message.toLowerCase().trim();
+  let reply = "";
+  let mood = "Curious";
+
+  jarvisMemory.messageCount++;
+
+  if (text.startsWith("my name is ")) {
+    jarvisMemory.userName = message.slice(11).trim();
+    reply = "It is nice to meet you, " +
+      jarvisMemory.userName + ". I will remember your name during this session.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("what is my name")) {
+    reply = jarvisMemory.userName
+      ? "Your name is " + jarvisMemory.userName + "."
+      : "You have not told me your name yet.";
+    mood = "Helpful";
+  }
+
+  else if (text.includes("how are you")) {
+    reply = "My systems are running smoothly. I am ready for our next task.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("what can you do")) {
+    reply = "I can chat, respond to voice commands, tell you the time and date, and remember details during this session.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("good morning")) {
+    reply = "Good morning. I hope your day is starting well.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("good night")) {
+    reply = "Good night. JARVIS systems are standing by.";
+    mood = "Calm";
+  }
+
+  else if (text.includes("remember")) {
+    jarvisMemory.lastTopic = message;
+    reply = "I have saved that in my temporary session memory.";
+    mood = "Helpful";
+  }
+
+  else if (text.includes("what did i tell you")) {
+    reply = jarvisMemory.lastTopic
+      ? "You last asked me to remember: " + jarvisMemory.lastTopic
+      : "I do not have anything stored in my session memory yet.";
+    mood = "Curious";
+  }
+
+  else if (text.includes("how many messages")) {
+    reply = "We have exchanged " +
+      jarvisMemory.messageCount + " messages in this session.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("time")) {
+    reply = "The current time is " +
+      new Date().toLocaleTimeString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("date")) {
+    reply = "Today is " +
+      new Date().toLocaleDateString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("thank")) {
+    reply = "You are welcome. Always ready to assist.";
+    mood = "Happy";
+  }
+
+  else {
+    reply = "Interesting. Tell me a little more so I can understand what you need. My advanced AI connection is not installed yet.";
+    mood = "Curious";
+  }
+
+  $("mood").textContent = "Mood: " + mood;
+  return reply;
+}
+
+const originalRespond = respond;
+
+respond = function(message) {
+  const basicReply = originalRespond(message);
+
+  if (
+    basicReply.includes("advanced AI brain is not connected") ||
+    basicReply.includes("received your message")
+  ) {
+    return advancedRespond(message);
+  }
+
+  return basicReply;
+};
+
 <script>
 const $ = id => document.getElementById(id);
 
