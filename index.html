@@ -238,6 +238,49 @@ button:active {
   from { opacity:0.4; box-shadow:0 0 4px #65ffb5; }
   to { opacity:1; box-shadow:0 0 18px #65ffb5; }
 }
+  .scanner {
+  width:270px;
+  height:270px;
+  margin:15px auto;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.scanner-ring {
+  position:absolute;
+  border:1px solid #35cfff;
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 12px #008cff;
+}
+
+.ring-one {
+  width:220px;
+  height:220px;
+  border-style:dashed;
+  animation:jarvisRing 12s linear infinite;
+}
+
+.ring-two {
+  width:250px;
+  height:250px;
+  border-color:#168bd0;
+  animation:jarvisRing 18s linear infinite reverse;
+}
+
+.ring-three {
+  width:270px;
+  height:270px;
+  border-style:dotted;
+  animation:jarvisRing 25s linear infinite;
+}
+
+.scanner .core {
+  z-index:2;
+  margin:0;
+}
 </style>
 </head>
 
@@ -253,9 +296,14 @@ button:active {
 
 <main>
 
+  <div class="scanner">
+  <div class="scanner-ring ring-one"></div>
+  <div class="scanner-ring ring-two"></div>
+  <div class="scanner-ring ring-three"></div>
   <div class="core">
     <span>J</span>
   </div>
+</div>
 
   <div class="info">
     PERSONAL AI ASSISTANT
