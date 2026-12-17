@@ -43,17 +43,54 @@ main {
 }
 
 .core {
-  width:175px;
-  height:175px;
-  border:3px solid #54dcff;
+  width:190px;
+  height:190px;
+  border:2px solid #54dcff;
   border-radius:50%;
-  margin:20px auto;
+  margin:25px auto;
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow:0 0 25px #168bd0,
-             inset 0 0 25px #168bd0;
-  animation:pulse 3s infinite;
+  position:relative;
+  background:radial-gradient(circle, #123d60 0%, #061525 65%, transparent 100%);
+  box-shadow:
+    0 0 20px #00cfff,
+    0 0 45px #008cff,
+    0 0 85px #0055aa,
+    inset 0 0 30px #168bd0;
+  animation:jarvisPulse 3s infinite ease-in-out;
+}
+
+.core::before,
+.core::after {
+  content:"";
+  position:absolute;
+  border:2px solid #35cfff;
+  border-radius:50%;
+  inset:-12px;
+  animation:jarvisRing 5s linear infinite;
+}
+
+.core::after {
+  inset:-24px;
+  border-style:dashed;
+  animation:jarvisRing 8s linear infinite reverse;
+}
+
+.core span {
+  font-size:58px;
+  color:#54dcff;
+  text-shadow:0 0 20px #00cfff;
+}
+
+@keyframes jarvisPulse {
+  0%,100% { transform:scale(1); filter:brightness(1); }
+  50% { transform:scale(1.04); filter:brightness(1.6); }
+}
+
+@keyframes jarvisRing {
+  from { transform:rotate(0deg); }
+  to { transform:rotate(360deg); }
 }
 
 .core span {
