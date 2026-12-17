@@ -355,17 +355,34 @@ button:active {
   @keyframes ringPulse {
   0% {
     transform: scale(1);
-    opacity: 0.8;
+    opacity: 0.7;
   }
   50% {
     transform: scale(1.15);
-    opacity: 0.4;
+    opacity: 0.35;
   }
   100% {
     transform: scale(1);
-    opacity: 0.8;
+    opacity: 0.7;
   }
 }
+
+.scanner:has(.core.ready) .scanner-ring {
+  animation-duration: 4s;
+}
+
+.scanner:has(.core.listening) .scanner-ring {
+  animation-duration: 2s;
+}
+
+.scanner:has(.core.thinking) .scanner-ring {
+  animation-duration: 1.5s;
+}
+
+.scanner:has(.core.speaking) .scanner-ring {
+  animation-duration: 0.8s;
+}
+
 </style>
 </head>
 
