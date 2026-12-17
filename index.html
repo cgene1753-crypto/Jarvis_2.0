@@ -524,61 +524,91 @@ localStorage.setItem(
 );
 const previousJarvisRespond = respond;
 
-respond = function(message) {
-  const text = message.toLowerCase();
+// JARVIS 2.0 UNIFIED MEMORY AND CONVERSATION SYSTEM
 
+let jarvisMemory = {
+  userName: localStorage.getItem("jarvisUserName") || "",
+  messageCount: 0
+};
+
+let jarvisFavouriteColour =
+  localStorage.getItem("jarvisFavouriteColour") || "";
+
+let jarvisFacts = [];
+
+try {
+  jarvisFacts = JSON.parse(
+    localStorage.getItem("jarvisFacts") || "[]"
+  );
+  if (!Array.isArray(jarvisFacts)) jarvisFacts = [];
+} catch (error) {
+  jarvisFacts = [];
+}
+
+const basicRespond = respond;
+
+respond = function(message) {
+  const text = message.trim();
+  const lower = text.toLowerCase();
+
+  jarvisMemory.messageCount++;
+
+  // Remember the user's name
+  if (lower.startsWith("my name is ")) {
+    jarvisMemory.userName = text.slice(11).trim();
+    localStorage.setItem(
+      "jarvisUserName",
+      jarvisMemory.userName
+    );
+    return "It is nice to meet you, " +
+      jarvisMemory.userName + ". I will remember your name.";
+  }
+
+  if (lower.includes("what is my name")) {
+    return jarvisMemory.userName
+      ? "Your name is " + jarvisMemory.userName + "."
+      : "You have not told me your name yet.";
+  }
+
+  // Remember favourite colour
   if (
-    text.includes("remember") &&
-    /(favou?rite)\s+colou?r/.test(text)
+    lower.includes("remember") &&
+    /(favou?rite)\s+colou?r/.test(lower)
   ) {
-    const match = message.match(
+    const match = text.match(
       /favou?rite\s+colou?r\s+is\s+(.+)/i
     );
 
     if (match) {
       jarvisFavouriteColour =
         match[1].replace(/[.!?]+$/, "").trim();
-localStorage.setItem(
-  "jarvisFavouriteColour",
-  jarvisFavouriteColour
-);
-      return "Understood. I'll remember that your favourite colour is " +
-        jarvisFavouriteColour + " during this session.";
+
+      localStorage.setItem(
+        "jarvisFavouriteColour",
+        jarvisFavouriteColour
+      );
+
+      return "Understood. Your favourite colour is " +
+        jarvisFavouriteColour + ". I have saved it.";
     }
   }
 
   if (
-    /(what|which|tell me).*(favou?rite)\s+colou?r/.test(text)
+    /(what|which|tell me).*(favou?rite)\s+colou?r/.test(lower)
   ) {
-    if (jarvisFavouriteColour) {
-      return "Your favourite colour is " +
-        jarvisFavouriteColour + ".";
-    }
-
-    return "You haven't told me your favourite colour yet.";
+    return jarvisFavouriteColour
+      ? "Your favourite colour is " +
+        jarvisFavouriteColour + "."
+      : "You have not told me your favourite colour yet.";
   }
 
-  return previousJarvisRespond(message);
-};
-  // JARVIS 2.0 GENERAL MEMORY
-
-let jarvisFacts = JSON.parse(
-  localStorage.getItem("jarvisFacts") || "[]"
-);
-
-const oldMemoryRespond = respond;
-
-respond = function(message) {
-  const text = message.trim();
-
-  // Save a new fact
+  // Save general facts
   if (/^remember that /i.test(text)) {
     const fact = text.replace(/^remember that /i, "")
       .replace(/[.!?]+$/, "").trim();
 
     if (fact) {
       jarvisFacts.push(fact);
-
       localStorage.setItem(
         "jarvisFacts",
         JSON.stringify(jarvisFacts)
@@ -589,61 +619,76 @@ respond = function(message) {
     }
   }
 
-  // Recall a fact
-  if (/what did i tell you about/i.test(text)) {
-    const topic = text
+  // Recall facts about a topic
+  if (/what did i tell you about/i.test(lower)) {
+    const topic = lower
       .replace(/what did i tell you about/i, "")
-      .replace(/[?!.]/g, "")
-      .trim()
-      .toLowerCase();
+      .replace(/[?!.]/g, "").trim();
 
     const found = jarvisFacts.filter(f =>
       f.toLowerCase().includes(topic)
     );
 
-    if (found.length) {
-      return "You told me: " + found.join(". ");
-    }
-
-    return "I don't have a saved memory about " + topic + ".";
+    return found.length
+      ? "You told me: " + found.join(". ")
+      : "I have no saved memory about " + topic + ".";
   }
 
-  return oldMemoryRespond(message);
-};
-  // JARVIS PERSONAL AWARENESS
-
-const previousAwarenessRespond = respond;
-
-respond = function(message) {
-  const text = message.toLowerCase();
-
+  // Personal awareness
   if (
-    text.includes("what do you know about me") ||
-    text.includes("what have i told you")
+    lower.includes("what do you know about me") ||
+    lower.includes("what have i told you")
   ) {
     let facts = [...jarvisFacts];
+
+    if (jarvisMemory.userName) {
+      facts.unshift("Your name is " +
+        jarvisMemory.userName);
+    }
 
     if (jarvisFavouriteColour) {
       facts.push("Your favourite colour is " +
         jarvisFavouriteColour);
     }
 
-    if (typeof jarvisMemory !== "undefined" &&
-        jarvisMemory.userName) {
-      facts.push("Your name is " +
-        jarvisMemory.userName);
-    }
-
-    if (facts.length) {
-      return "Here is what I remember about you: " +
-        facts.join(". ") + ".";
-    }
-
-    return "I am still learning about you.";
+    return facts.length
+      ? "Here is what I remember about you: " +
+        facts.join(". ") + "."
+      : "I am still learning about you.";
   }
 
-  return previousAwarenessRespond(message);
+  if (lower.includes("what can you do")) {
+    return "I can chat, speak, listen, tell you the time and date, and remember facts you teach me.";
+  }
+
+  if (lower.includes("how are you")) {
+    return "My systems are running smoothly. I am ready to assist.";
+  }
+
+  if (lower.includes("good morning")) {
+    return "Good morning. I am ready to help.";
+  }
+
+  if (lower.includes("good night")) {
+    return "Good night. My systems are standing by.";
+  }
+
+  if (lower.includes("how many messages")) {
+    return "We have exchanged " +
+      jarvisMemory.messageCount + " messages this session.";
+  }
+
+  const answer = basicRespond(message);
+
+  if (answer.includes("advanced AI brain is not connected")) {
+    return "I understand your message. I am still learning, and my full AI connection is not installed yet.";
+  }
+
+  return answer;
 };
+
+$("mood").textContent = "Mood: Curious";
+
 </script>
 
 </body>
