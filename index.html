@@ -223,6 +223,21 @@ button:active {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(1.5); }
 }
+  .status-light {
+  display:inline-block;
+  width:10px;
+  height:10px;
+  background:#65ffb5;
+  border-radius:50%;
+  margin-right:8px;
+  box-shadow:0 0 10px #65ffb5;
+  animation:statusGlow 1.2s infinite alternate;
+}
+
+@keyframes statusGlow {
+  from { opacity:0.4; box-shadow:0 0 4px #65ffb5; }
+  to { opacity:1; box-shadow:0 0 18px #65ffb5; }
+}
 </style>
 </head>
 
@@ -230,7 +245,10 @@ button:active {
 
 <header>
   <h1>JARVIS 2.0</h1>
-  <div id="status">● SYSTEM READY</div>
+  <div id="status">
+  <span class="status-light"></span>
+  <span id="statusText">SYSTEM READY</span>
+</div>
 </header>
 
 <main>
