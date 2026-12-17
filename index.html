@@ -407,124 +407,8 @@ $("listen").addEventListener("click", () => {
 
 status("SYSTEM READY");
  
-// JARVIS 2.0 CONVERSATION UPGRADE
 
-let jarvisMemory = {
-  userName: "",
-  lastTopic: "",
-  messageCount: 0
-};
-
-function advancedRespond(message) {
-  const text = message.toLowerCase().trim();
-  let reply = "";
-  let mood = "Curious";
-
-  jarvisMemory.messageCount++;
-
-  if (text.startsWith("my name is ")) {
-    jarvisMemory.userName = message.slice(11).trim();
-    reply = "It is nice to meet you, " +
-      jarvisMemory.userName + ". I will remember your name during this session.";
-    mood = "Happy";
-  }
-
-  else if (text.includes("what is my name")) {
-    reply = jarvisMemory.userName
-      ? "Your name is " + jarvisMemory.userName + "."
-      : "You have not told me your name yet.";
-    mood = "Helpful";
-  }
-
-  else if (text.includes("how are you")) {
-    reply = "My systems are running smoothly. I am ready for our next task.";
-    mood = "Happy";
-  }
-
-  else if (text.includes("what can you do")) {
-    reply = "I can chat, respond to voice commands, tell you the time and date, and remember details during this session.";
-    mood = "Confident";
-  }
-
-  else if (text.includes("good morning")) {
-    reply = "Good morning. I hope your day is starting well.";
-    mood = "Happy";
-  }
-
-  else if (text.includes("good night")) {
-    reply = "Good night. JARVIS systems are standing by.";
-    mood = "Calm";
-  }
-
-  else if (text.includes("remember")) {
-    jarvisMemory.lastTopic = message;
-    reply = "I have saved that in my temporary session memory.";
-    mood = "Helpful";
-  }
-
-  else if (text.includes("what did i tell you")) {
-    reply = jarvisMemory.lastTopic
-      ? "You last asked me to remember: " + jarvisMemory.lastTopic
-      : "I do not have anything stored in my session memory yet.";
-    mood = "Curious";
-  }
-
-  else if (text.includes("how many messages")) {
-    reply = "We have exchanged " +
-      jarvisMemory.messageCount + " messages in this session.";
-    mood = "Confident";
-  }
-
-  else if (text.includes("time")) {
-    reply = "The current time is " +
-      new Date().toLocaleTimeString();
-    mood = "Calm";
-  }
-
-  else if (text.includes("date")) {
-    reply = "Today is " +
-      new Date().toLocaleDateString();
-    mood = "Calm";
-  }
-
-  else if (text.includes("thank")) {
-    reply = "You are welcome. Always ready to assist.";
-    mood = "Happy";
-  }
-
-  else {
-    reply = "Interesting. Tell me a little more so I can understand what you need. My advanced AI connection is not installed yet.";
-    mood = "Curious";
-  }
-
-  $("mood").textContent = "Mood: " + mood;
-  return reply;
-}
-
-const originalRespond = respond;
-
-respond = function(message) {
-  const basicReply = originalRespond(message);
-
-  if (
-    basicReply.includes("advanced AI brain is not connected") ||
-    basicReply.includes("received your message")
-  ) {
-    return advancedRespond(message);
-  }
-
-  return basicReply;
-};
-let jarvisFavouriteColour =
-  localStorage.getItem("jarvisFavouriteColour") || "blue";
-
-localStorage.setItem(
-  "jarvisFavouriteColour",
-  jarvisFavouriteColour
-);
-const previousJarvisRespond = respond;
-
-// JARVIS 2.0 UNIFIED MEMORY AND CONVERSATION SYSTEM
+// JARVIS 2.0 UNIFIED MEMORY SYSTEM
 
 let jarvisMemory = {
   userName: localStorage.getItem("jarvisUserName") || "",
@@ -553,15 +437,11 @@ respond = function(message) {
 
   jarvisMemory.messageCount++;
 
-  // Remember the user's name
   if (lower.startsWith("my name is ")) {
     jarvisMemory.userName = text.slice(11).trim();
-    localStorage.setItem(
-      "jarvisUserName",
-      jarvisMemory.userName
-    );
-    return "It is nice to meet you, " +
-      jarvisMemory.userName + ". I will remember your name.";
+    localStorage.setItem("jarvisUserName", jarvisMemory.userName);
+    $("mood").textContent = "Mood: Happy";
+    return "Nice to meet you, " + jarvisMemory.userName + ". I will remember your name.";
   }
 
   if (lower.includes("what is my name")) {
@@ -570,90 +450,47 @@ respond = function(message) {
       : "You have not told me your name yet.";
   }
 
-  // Remember favourite colour
-  if (
-    lower.includes("remember") &&
-    /(favou?rite)\s+colou?r/.test(lower)
-  ) {
-    const match = text.match(
-      /favou?rite\s+colou?r\s+is\s+(.+)/i
-    );
-
+  if (lower.includes("remember") && lower.includes("favourite colour") ||
+      lower.includes("remember") && lower.includes("favorite color")) {
+    const match = text.match(/(?:favourite|favorite)\s+colou?r\s+is\s+(.+)/i);
     if (match) {
-      jarvisFavouriteColour =
-        match[1].replace(/[.!?]+$/, "").trim();
-
-      localStorage.setItem(
-        "jarvisFavouriteColour",
-        jarvisFavouriteColour
-      );
-
-      return "Understood. Your favourite colour is " +
-        jarvisFavouriteColour + ". I have saved it.";
+      jarvisFavouriteColour = match[1].replace(/[.!?]+$/, "").trim();
+      localStorage.setItem("jarvisFavouriteColour", jarvisFavouriteColour);
+      return "I have saved your favourite colour as " + jarvisFavouriteColour + ".";
     }
   }
 
-  if (
-    /(what|which|tell me).*(favou?rite)\s+colou?r/.test(lower)
-  ) {
+  if (lower.includes("what is my favourite colour") ||
+      lower.includes("what is my favorite color")) {
     return jarvisFavouriteColour
-      ? "Your favourite colour is " +
-        jarvisFavouriteColour + "."
+      ? "Your favourite colour is " + jarvisFavouriteColour + "."
       : "You have not told me your favourite colour yet.";
   }
 
-  // Save general facts
-  if (/^remember that /i.test(text)) {
-    const fact = text.replace(/^remember that /i, "")
-      .replace(/[.!?]+$/, "").trim();
-
+  if (lower.startsWith("remember that ")) {
+    const fact = text.slice(14).replace(/[.!?]+$/, "").trim();
     if (fact) {
       jarvisFacts.push(fact);
-      localStorage.setItem(
-        "jarvisFacts",
-        JSON.stringify(jarvisFacts)
-      );
-
-      return "Memory saved. I will remember that " +
-        fact + ".";
+      localStorage.setItem("jarvisFacts", JSON.stringify(jarvisFacts));
+      return "Memory saved. I will remember that " + fact + ".";
     }
   }
 
-  // Recall facts about a topic
-  if (/what did i tell you about/i.test(lower)) {
-    const topic = lower
-      .replace(/what did i tell you about/i, "")
-      .replace(/[?!.]/g, "").trim();
-
-    const found = jarvisFacts.filter(f =>
-      f.toLowerCase().includes(topic)
-    );
-
+  if (lower.includes("what did i tell you about")) {
+    const topic = lower.replace("what did i tell you about", "").replace(/[?!.]/g, "").trim();
+    const found = jarvisFacts.filter(f => f.toLowerCase().includes(topic));
     return found.length
       ? "You told me: " + found.join(". ")
       : "I have no saved memory about " + topic + ".";
   }
 
-  // Personal awareness
-  if (
-    lower.includes("what do you know about me") ||
-    lower.includes("what have i told you")
-  ) {
-    let facts = [...jarvisFacts];
-
-    if (jarvisMemory.userName) {
-      facts.unshift("Your name is " +
-        jarvisMemory.userName);
-    }
-
-    if (jarvisFavouriteColour) {
-      facts.push("Your favourite colour is " +
-        jarvisFavouriteColour);
-    }
-
+  if (lower.includes("what do you know about me") ||
+      lower.includes("what have i told you")) {
+    const facts = [...jarvisFacts];
+    if (jarvisMemory.userName) facts.unshift("Your name is " + jarvisMemory.userName);
+    if (jarvisFavouriteColour) facts.push("Your favourite colour is " + jarvisFavouriteColour);
     return facts.length
-      ? "Here is what I remember about you: " +
-        facts.join(". ") + "."
+      ? "Here is what I remember about you: " + facts.join(". ") + "."
       : "I am still learning about you.";
   }
 
@@ -674,8 +511,7 @@ respond = function(message) {
   }
 
   if (lower.includes("how many messages")) {
-    return "We have exchanged " +
-      jarvisMemory.messageCount + " messages this session.";
+    return "We have exchanged " + jarvisMemory.messageCount + " messages this session.";
   }
 
   const answer = basicRespond(message);
@@ -688,7 +524,7 @@ respond = function(message) {
 };
 
 $("mood").textContent = "Mood: Curious";
-
+    
 </script>
 
 </body>
