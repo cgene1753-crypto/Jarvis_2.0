@@ -989,7 +989,7 @@ respond = function(message) {
   }
 
   const answer = basicRespond(message);
-
+document.body.dataset.mood = $("mood").textContent.replace("Mood: ", "");
   if (answer.includes("advanced AI brain is not connected")) {
     return "I understand your message. I am still learning, and my full AI connection is not installed yet.";
   }
