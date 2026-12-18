@@ -688,7 +688,20 @@ function respond(message) {
       new Date().toLocaleDateString();
     mood = "Calm";
   }
+else if (text.includes("excited") || text.includes("amazing")) {
+  reply = "Excellent! I am excited to explore this with you.";
+  mood = "Excited";
+}
 
+else if (text.includes("think") || text.includes("why")) {
+  reply = "An interesting question. Let me consider that carefully.";
+  mood = "Thoughtful";
+}
+
+else if (text.includes("serious") || text.includes("important")) {
+  reply = "Understood. I will focus on this carefully.";
+  mood = "Serious";
+}
   else if (text.includes("thank")) {
     reply = "You are welcome. Always ready to help.";
     mood = "Happy";
