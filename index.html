@@ -403,9 +403,28 @@ button:active {
   width: 4px;
   height: 5px;
   border-radius: 5px;
-  background: #bd91ff;
-  transform-origin: center;
-  box-shadow: 0 0 8px #bd91ff;
+  background: #54dcff;
+  box-shadow: 0 0 10px #54dcff;
+  animation: equalizerGlow 2s infinite alternate;
+}
+
+@keyframes equalizerGlow {
+  0% {
+    background: #54dcff;
+    box-shadow: 0 0 8px #54dcff;
+  }
+  33% {
+    background: #bd91ff;
+    box-shadow: 0 0 12px #bd91ff;
+  }
+  66% {
+    background: #168bd0;
+    box-shadow: 0 0 12px #168bd0;
+  }
+  100% {
+    background: #ff70c5;
+    box-shadow: 0 0 14px #ff70c5;
+  }
 }
 
 .core.speaking .sound-wave {
