@@ -605,7 +605,7 @@ function speak(text) {
 
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = "en-US";
-  speech.rate = 0.95;
+  speech.rate = Number(localStorage.getItem("jarvisVoiceSpeed")) || 0.95;
   speech.pitch = 1.0;
 
   speech.onstart = () => {
