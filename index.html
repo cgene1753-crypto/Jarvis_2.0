@@ -489,7 +489,52 @@ button:active {
   from { transform: scaleY(0.7); }
   to { transform: scaleY(4.2); }
 }
+ /* JARVIS EMOTIONAL COLOUR SYSTEM */
 
+body[data-mood="Happy"] .core {
+  border-color: #65ff9c;
+  box-shadow: 0 0 35px #65ff9c, inset 0 0 35px #087b42;
+}
+
+body[data-mood="Excited"] .core {
+  border-color: #bd91ff;
+  box-shadow: 0 0 35px #bd91ff, inset 0 0 35px #713cff;
+}
+
+body[data-mood="Serious"] .core {
+  border-color: #ff4655;
+  box-shadow: 0 0 35px #ff4655, inset 0 0 35px #a81825;
+}
+
+body[data-mood="Thoughtful"] .core {
+  border-color: #ffdc35;
+  box-shadow: 0 0 35px #ffdc35, inset 0 0 35px #a87900;
+}
+
+body[data-mood="Calm"] .core {
+  border-color: #168bd0;
+  box-shadow: 0 0 35px #168bd0, inset 0 0 35px #06365c;
+}
+
+body[data-mood="Curious"] .core {
+  border-color: #54dcff;
+  box-shadow: 0 0 35px #54dcff, inset 0 0 35px #168bd0;
+}
+
+body[data-mood="Confident"] .core {
+  border-color: #ffd166;
+  box-shadow: 0 0 35px #ffd166, inset 0 0 35px #a87900;
+}
+
+body[data-mood="Helpful"] .core {
+  border-color: #35e0c2;
+  box-shadow: 0 0 35px #35e0c2, inset 0 0 35px #087b70;
+}
+
+body[data-mood] .core,
+body[data-mood] .scanner-ring {
+  transition: border-color 0.5s, box-shadow 0.5s;
+} 
 </style>
 </head>
 
@@ -723,7 +768,7 @@ else if (text.includes("serious") || text.includes("important")) {
   }
 
   $("mood").textContent = "Mood: " + mood;
-
+document.body.dataset.mood = mood;
   return reply;
 }
 
@@ -991,6 +1036,7 @@ if (pitchControl && pitchValueDisplay) {
     localStorage.setItem("jarvisVoicePitch", pitch);
   });
 }
+  
 </script>
 
 </body>
