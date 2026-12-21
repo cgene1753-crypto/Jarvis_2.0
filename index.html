@@ -921,7 +921,10 @@ respond = function(message) {
   if (lower.includes("how many messages")) {
     return "We have exchanged " + jarvisMemory.messageCount + " messages this session.";
   }
-
+if (lower.includes("serious") || lower.includes("important")) {
+  $("mood").textContent = "Mood: Serious";
+  document.body.dataset.mood = "Serious";
+}
   const answer = basicRespond(message);
 document.body.dataset.mood = $("mood").textContent.replace("Mood: ", "");
   if (answer.includes("advanced AI brain is not connected")) {
