@@ -128,6 +128,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "jarvis2Memory";
 let lastReply = "Hello. My systems are online. How can I help?";
+  let conversationHistory = JSON.parse(
+  localStorage.getItem("jarvis2Conversation") || "[]"
+);
 let voiceEnabled = true;
 let recognition = null;
 let handsFreeEnabled = false;
@@ -351,8 +354,9 @@ async function sendMessage() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: input
-        })
+  message: input,
+  history: conversationHistory
+})
       }
     );
 
@@ -362,7 +366,19 @@ async function sendMessage() {
 
     const data = await response.json();
     const reply = data.reply || "I received your message.";
+conversationHistory.push(
+  { role: "user", content: input },
+  { role: "assistant", content: reply }
+);
 
+if (conversationHistory.length > 20) {
+  conversationHistory = conversationHistory.slice(-20);
+}
+
+localStorage.setItem(
+  "jarvis2Conversation",
+  JSON.stringify(conversationHistory)
+);
     lastReply = reply;
     addMessage(reply, "jarvis");
     speak(reply);
