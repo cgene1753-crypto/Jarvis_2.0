@@ -589,6 +589,7 @@ body[data-mood] .scanner-ring {
 
   <div class="buttons">
     <button id="listen">🎤 SPEAK</button>
+    <button id="handsFree">HANDS-FREE OFF</button>
     <button id="read">🔊 REPEAT</button>
     <button id="stop">⏹ STOP VOICE</button>
     <button id="test">TEST VOICE</button>
@@ -632,7 +633,9 @@ const $ = id => document.getElementById(id);
 let lastReply = "Hello. My systems are online.";
 let voiceEnabled = true;
 let recognition = null;
-
+let handsFreeEnabled = false;
+let waitingForWakeWord = false;
+  let waitingForCommand = false;
 function status(text) {
   $("statusText").textContent = text;
 
@@ -691,8 +694,18 @@ if (pitchControl) {
   document.querySelector(".sound-wave").classList.add("active");
 };
   speech.onend = () => {
-  status("SYSTEM READY");
   document.querySelector(".sound-wave").classList.remove("active");
+
+  if (handsFreeEnabled) {
+    waitingForWakeWord = true;
+    setTimeout(() => {
+      if (handsFreeEnabled && !waitingForCommand) {
+        startListening("wake");
+      }
+    }, 800);
+  } else {
+    status("SYSTEM READY");
+  }
 };
   speech.onerror = () => status("VOICE ERROR");
 
@@ -834,7 +847,16 @@ $("clear").addEventListener("click", () => {
   status("SYSTEM READY");
 });
 
-$("listen").addEventListener("click", () => {
+function listenForCommand() {
+  if (!handsFreeEnabled) return;
+
+  setTimeout(() => {
+    if (handsFreeEnabled) {
+      startListening("normal");
+    }
+  }, 800);
+}
+function startListening(mode = "normal") {
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
@@ -842,7 +864,7 @@ $("listen").addEventListener("click", () => {
   if (!SpeechRecognition) {
     status("SPEECH RECOGNITION UNAVAILABLE");
     addMessage(
-      "Your browser does not support speech recognition. Try a supported browser.",
+      "Your browser does not support speech recognition.",
       "jarvis"
     );
     return;
@@ -857,29 +879,170 @@ $("listen").addEventListener("click", () => {
   recognition.continuous = false;
   recognition.interimResults = false;
 
-  recognition.onstart = () => status("LISTENING");
+  recognition.onstart = () => {
+    status("LISTENING");
+  };
 
   recognition.onresult = event => {
-    $("message").value =
-      event.results[0][0].transcript;
-    sendMessage();
+    const spokenText =
+      event.results[0][0].transcript.trim();
+
+    if (mode === "wake") {
+  const lower = spokenText.toLowerCase();
+
+  if (lower.includes("hey jarvis")) {
+    waitingForWakeWord = false;
+
+    const command = spokenText
+      .replace(/hey jarvis/i, "")
+      .trim();
+
+    if (command) {
+      $("message").value = command;
+      sendMessage();
+    } else {
+      addMessage("Yes? I'm listening.", "jarvis");
+      speak("Yes? I'm listening.");
+    }
+  }
+} else {
+  $("message").value = spokenText;
+  sendMessage();
+}
   };
 
   recognition.onerror = () => {
     status("MICROPHONE ERROR");
   };
 
+
+function startListening(mode = "normal") {
+  if (!handsFreeEnabled && mode === "wake") return;
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    status("SPEECH RECOGNITION UNAVAILABLE");
+    addMessage(
+      "Your browser does not support speech recognition.",
+      "jarvis"
+    );
+    handsFreeEnabled = false;
+    return;
+  }
+
+  if (recognition) {
+    recognition.onend = null;
+    recognition.abort();
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    status("LISTENING");
+  };
+
+  recognition.onresult = event => {
+    const spokenText =
+      event.results[0][0].transcript.trim();
+
+    if (mode === "wake") {
+      if (spokenText.toLowerCase().includes("hey jarvis")) {
+        waitingForWakeWord = false;
+
+        const command = spokenText
+          .replace(/hey jarvis/i, "")
+          .trim();
+
+        if (command) {
+          $("message").value = command;
+          sendMessage();
+        } else {
+          waitingForCommand = true;
+          addMessage("Yes? I'm listening.", "jarvis");
+          speak("Yes? I'm listening.");
+        }
+      }
+    } else {
+      waitingForCommand = false;
+      $("message").value = spokenText;
+      sendMessage();
+    }
+  };
+
+  recognition.onerror = () => {
+    if (handsFreeEnabled) {
+      status("MICROPHONE ERROR");
+    }
+  };
+
   recognition.onend = () => {
-    if ($("status").textContent.includes("LISTENING")) {
+    if (!handsFreeEnabled) {
       status("SYSTEM READY");
+      return;
+    }
+
+    if (waitingForCommand) {
+      waitingForCommand = false;
+      listenForCommand();
+    } else if (waitingForWakeWord) {
+      setTimeout(() => {
+        if (handsFreeEnabled && waitingForWakeWord) {
+          startListening("wake");
+        }
+      }, 800);
     }
   };
 
   recognition.start();
+}
+
+function listenForCommand() {
+  if (!handsFreeEnabled) return;
+
+  setTimeout(() => {
+    if (handsFreeEnabled) {
+      startListening("normal");
+    }
+  }, 800);
+}
+
+$("listen").addEventListener("click", () => {
+  startListening("normal");
+});
+
+$("handsFree").addEventListener("click", () => {
+  handsFreeEnabled = !handsFreeEnabled;
+
+  $("handsFree").textContent =
+    handsFreeEnabled ? "HANDS-FREE ON" : "HANDS-FREE OFF";
+
+  if (handsFreeEnabled) {
+    waitingForWakeWord = true;
+    waitingForCommand = false;
+    startListening("wake");
+  } else {
+    waitingForWakeWord = false;
+    waitingForCommand = false;
+
+    if (recognition) {
+      recognition.onend = null;
+      recognition.abort();
+      recognition = null;
+    }
+
+    status("SYSTEM READY");
+  }
 });
 
 status("SYSTEM READY");
- 
+
+
 
 // JARVIS 2.0 UNIFIED MEMORY SYSTEM
 
