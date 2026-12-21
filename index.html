@@ -93,6 +93,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button id="read" type="button">REPEAT</button>
       <button id="stop" class="danger" type="button">STOP VOICE</button>
       <button id="test" type="button">TEST VOICE</button>
+      <button id="aiBrain">🧠 AI BRAIN: OFF</button>
       <button id="clear" class="danger" type="button">CLEAR CHAT</button>
       <button id="voiceToggle" type="button">VOICE: ON</button>
     </div>
@@ -517,7 +518,19 @@ $("forgetMemory").addEventListener("click", () => {
 });
 $("voiceSpeed").addEventListener("input", () => $("speedValue").textContent = Number($("voiceSpeed").value).toFixed(2));
 $("voicePitch").addEventListener("input", () => $("pitchValue").textContent = Number($("voicePitch").value).toFixed(2));
+let aiBrainEnabled = false;
 
+$("aiBrain").addEventListener("click", () => {
+  aiBrainEnabled = !aiBrainEnabled;
+
+  $("aiBrain").textContent = aiBrainEnabled
+    ? "🧠 AI BRAIN: ON"
+    : "🧠 AI BRAIN: OFF";
+
+  status(aiBrainEnabled
+    ? "AI BRAIN ACTIVATED"
+    : "AI BRAIN DEACTIVATED");
+});
 status("SYSTEM READY");
 </script>
 </body>
