@@ -906,9 +906,10 @@ respond = function(message) {
   }
 
   if (lower.includes("how are you")) {
+    $("mood").textContent = "Mood: Happy";
+    document.body.dataset.mood = "Happy";
     return "My systems are running smoothly. I am ready to assist.";
-  }
-
+}
   if (lower.includes("good morning")) {
     return "Good morning. I am ready to help.";
   }
