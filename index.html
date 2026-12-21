@@ -621,9 +621,6 @@ body[data-mood] .scanner-ring {
   </div>
 
 </main>
-  
-
-</main>
 
 <footer>
   JARVIS 2.0 | PERSONAL ASSISTANT
@@ -702,8 +699,77 @@ if (pitchControl) {
   window.speechSynthesis.speak(speech);
 }
 
+
 function respond(message) {
-if (text.includes("hello") || text.includes("hi")) {
+  const text = message.toLowerCase();
+  let reply = "";
+  let mood = "Curious";
+
+  if (text.includes("serious") || text.includes("important")) {
+    reply = "Understood. I will focus on this carefully.";
+    mood = "Serious";
+  }
+
+  else if (text.includes("excited") || text.includes("amazing")) {
+    reply = "Excellent! I am excited to explore this with you.";
+    mood = "Excited";
+  }
+
+  else if (text.includes("think") || text.includes("why")) {
+    reply = "An interesting question. Let me consider that carefully.";
+    mood = "Thoughtful";
+  }
+
+  else if (text.includes("hello") || text.includes("hi")) {
+    reply = "Hello. It is good to hear from you. What can I do for you?";
+    mood = "Happy";
+  }
+
+  else if (text.includes("your name")) {
+    reply = "I am JARVIS 2.0, your personal AI assistant.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("how are you")) {
+    reply = "All systems are functioning normally. I am ready to assist.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("time")) {
+    reply = "The current time is " + new Date().toLocaleTimeString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("date")) {
+    reply = "Today is " + new Date().toLocaleDateString();
+    mood = "Calm";
+  }
+
+  else if (text.includes("thank")) {
+    reply = "You are welcome. Always ready to help.";
+    mood = "Happy";
+  }
+
+  else if (text.includes("who created you")) {
+    reply = "I am your custom JARVIS 2.0 project.";
+    mood = "Confident";
+  }
+
+  else if (text.includes("help")) {
+    reply = "I can greet you, tell you the date and time, and demonstrate my voice system. My advanced AI brain is the next development stage.";
+    mood = "Helpful";
+  }
+
+  else {
+    reply = "I have received your message. My advanced AI brain is not connected yet. That is one of our next development tasks.";
+    mood = "Curious";
+  }
+
+  $("mood").textContent = "Mood: " + mood;
+  document.body.dataset.mood = mood;
+
+  return reply;
+}
 
 function sendMessage() {
   const message = $("message").value.trim();
