@@ -329,7 +329,8 @@ function speak(text) {
   window.speechSynthesis.speak(speech);
 }
 
-function sendMessage() {
+
+async function sendMessage() {
   const input = $("message").value.trim();
   if (!input) return;
 
@@ -341,15 +342,48 @@ function sendMessage() {
   const [mood, caption] = detectMood(input);
   setMood(mood, caption);
 
-  const reply = makeReply(input);
-  lastReply = reply;
+  try {
+    const response = await fetch(
+      "https://jarvis-2-brai-v2n.cgene1753.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: input
+        })
+      }
+    );
 
-  window.setTimeout(() => {
+    if (!response.ok) {
+      throw new Error("Backend connection failed");
+    }
+
+    const data = await response.json();
+    const reply = data.reply || "I received your message.";
+
+    lastReply = reply;
     addMessage(reply, "jarvis");
     speak(reply);
-    if (!voiceEnabled && !handsFreeEnabled) status("SYSTEM READY");
-  }, 250);
+
+  } catch (error) {
+    const reply =
+      "I cannot reach my backend right now. Please check your connection.";
+
+    lastReply = reply;
+    addMessage(reply, "jarvis");
+    speak(reply);
+
+    console.error("JARVIS backend error:", error);
+
+  } finally {
+    if (!voiceEnabled && !handsFreeEnabled) {
+      status("SYSTEM READY");
+    }
+  }
 }
+
 
 function startListening(mode = "normal") {
   if (mode === "wake" && !handsFreeEnabled) return;
